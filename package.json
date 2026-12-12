@@ -1,14 +1,16 @@
 {
   "name": "ms-incidencias",
   "version": "1.0.0",
-  "description": "Servicio ms-incidencias",
+  "description": "Microservicio de gestión de incidencias",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "test": "node --check server.js"
   },
   "dependencies": {
+    "cloudinary": "^2.11.0",
     "express": "^4.19.2",
-    "mongoose": "^8.5.1"
+    "mongoose": "^8.5.1",
+    "multer": "^2.5.0"
   }
 }

@@ -6,11 +6,9 @@ info:
     y estadisticas. No guarda costos. Base logica: incidencias_db.
 
 
-    Estado de cada operacion (campo x-estado): implementado = ya existe en el codigo del repositorio;
-    esqueleto = existe una version basica (listar, ver por id, crear) que debe completarse con las reglas
-    de negocio; planificado = solo documentado, falta construirlo.'
+    Estado de cada operacion (campo x-estado): implementado = disponible en el servicio.'
 servers:
-- url: http://localhost:3002
+- url: http://localhost:5002
   description: Directo, en desarrollo
 - url: http://localhost:9080/ms-incidencias
   description: Por Traefik, en desarrollo
@@ -136,15 +134,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
       x-operacion: Q-01, Q-03, Q-04 (RF-06, RF-07, RF-08)
-      x-estado: esqueleto
+      x-estado: implementado
     post:
       summary: Reportar incidencia
       tags: *id002
       description: 'Las fotos se envian como archivos y se guardan en el servicio externo de imagenes.
 
 
-        Rol autorizado: Residente.'
+        Rol autorizado: Residente; api-bff valida el rol y reenvía x-usuario-id.'
       operationId: reportarIncidencia
+      parameters:
+      - name: x-usuario-id
+        in: header
+        required: true
+        schema: *id001
+        description: Identificador del residente tomado del JWT por api-bff
+      - name: x-usuario-nombre
+        in: header
+        required: false
+        schema: *id001
+        description: Nombre del residente para la referencia
       requestBody:
         required: true
         content:
@@ -186,7 +195,7 @@ paths:
                 $ref: '#/components/schemas/Error'
         '503': *id003
       x-operacion: A-06 (RF-01, RF-02, RF-03)
-      x-estado: esqueleto
+      x-estado: implementado
   /incidencias/historial:
     get:
       summary: Historial de reparaciones
@@ -231,7 +240,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Incidencia'
       x-operacion: Q-05 (RF-09)
-      x-estado: planificado
+      x-estado: implementado
   /incidencias/{incidencia_id}:
     get:
       summary: Detalle de una incidencia
@@ -264,7 +273,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
       x-operacion: Q-02 (RF-06, RF-20)
-      x-estado: esqueleto
+      x-estado: implementado
   /incidencias/{incidencia_id}/asignacion:
     put:
       summary: Asignar incidencia a un tecnico
@@ -291,6 +300,7 @@ paths:
                 tecnico_id: *id001
                 proveedor_id: *id001
                 orden_id: *id001
+                tecnico_nombre: *id001
               required:
               - tecnico_id
       responses:
@@ -308,15 +318,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
       x-operacion: A-07 (RF-04, RF-05)
-      x-estado: planificado
+      x-estado: implementado
   /incidencias/{incidencia_id}/estado:
     patch:
       summary: Poner una incidencia en proceso
       tags: *id002
-      description: 'Solo el tecnico asignado puede cambiar el estado.
+      description: 'Solo el técnico asignado puede cambiar el estado; api-bff reenvía su x-usuario-id.
 
 
-        Rol autorizado: Tecnico.'
+        Rol autorizado: Técnico; api-bff valida el rol y reenvía x-usuario-id.'
       operationId: ponerEnProceso
       parameters:
       - name: incidencia_id
@@ -324,6 +334,11 @@ paths:
         required: true
         schema: *id001
         description: Identificador
+      - name: x-usuario-id
+        in: header
+        required: true
+        schema: *id001
+        description: ID del técnico autenticado reenviado por api-bff
       requestBody:
         required: true
         content:
@@ -358,7 +373,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
       x-operacion: A-08 (RF-07)
-      x-estado: planificado
+      x-estado: implementado
   /incidencias/{incidencia_id}/cierre:
     post:
       summary: Cerrar incidencia con evidencia
@@ -366,7 +381,7 @@ paths:
       description: 'Paso 1 de la Saga de cierre (ADR-0010).
 
 
-        Rol autorizado: Tecnico.'
+        Rol autorizado: Técnico; api-bff valida el rol y reenvía x-usuario-id.'
       operationId: cerrarIncidencia
       parameters:
       - name: incidencia_id
@@ -374,6 +389,11 @@ paths:
         required: true
         schema: *id001
         description: Identificador
+      - name: x-usuario-id
+        in: header
+        required: true
+        schema: *id001
+        description: ID del técnico autenticado reenviado por api-bff
       requestBody:
         required: true
         content:
@@ -406,7 +426,7 @@ paths:
                 $ref: '#/components/schemas/Error'
         '403': *id008
       x-operacion: A-09 (RF-09, RF-10, RF-20)
-      x-estado: planificado
+      x-estado: implementado
   /incidencias/{incidencia_id}/reapertura:
     post:
       summary: Reabrir incidencia (compensacion)
@@ -431,7 +451,7 @@ paths:
                 $ref: '#/components/schemas/Incidencia'
         '404': *id007
       x-operacion: Compensacion de la Saga de cierre (ADR-0010)
-      x-estado: planificado
+      x-estado: implementado
   /estadisticas/incidencias:
     get:
       summary: Estadisticas de incidencias
@@ -475,7 +495,7 @@ paths:
                           type: integer
                   total_incidencias: *id009
       x-operacion: Q-11 (RF-23)
-      x-estado: planificado
+      x-estado: implementado
   /estadisticas/zonas:
     get:
       summary: Comparar frecuencia de danos entre zonas
@@ -514,7 +534,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/ZonaFrecuencia'
       x-operacion: Q-12 (RF-24)
-      x-estado: planificado
+      x-estado: implementado
 components:
   schemas:
     Error:

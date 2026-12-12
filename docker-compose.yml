@@ -1,7 +1,5 @@
-# Entorno aislado de ms-incidencias: solo este servicio y su base de datos.
-# Uso: docker compose up -d --build   (desde esta carpeta)
+# Entorno aislado de ms-incidencias.
 name: ms-incidencias-solo
-
 services:
   mongo:
     image: mongo:7
@@ -13,18 +11,25 @@ services:
       timeout: 5s
       retries: 12
       start_period: 10s
-
   ms-incidencias:
     build: .
     environment:
       PORT: "3002"
       MONGODB_URI: mongodb://mongo:27017/incidencias_db
+      CLAVE_INTERNA: ${CLAVE_INTERNA:-}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      CLOUDINARY_FOLDER: ${CLOUDINARY_FOLDER:-incidencias}
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads_data:/app/uploads
     ports:
       - "5002:3002"
     depends_on:
       mongo:
         condition: service_healthy
     restart: unless-stopped
-
 volumes:
   mongo_data:
+  uploads_data:

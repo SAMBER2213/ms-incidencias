@@ -2,15 +2,23 @@
   {
     "titulo": "Bombillo dañado en el pasillo",
     "descripcion": "No enciende la luz del piso 3",
+    "tipo": "eléctrica",
     "ubicacion": "Torre A, piso 3",
     "estado": "Pendiente",
-    "prioridad": "Media"
+    "prioridad": "Media",
+    "reportado_por": { "usuario_id": "64f000000000000000000001", "nombre": "Residente de prueba" },
+    "fotos_reporte": [],
+    "historial_estados": [{ "estado": "Pendiente", "accion": "Incidencia de ejemplo" }]
   },
   {
     "titulo": "Filtración en el parqueadero",
     "descripcion": "Gotea agua del techo",
+    "tipo": "plomería",
     "ubicacion": "Sótano 1",
-    "estado": "En proceso",
-    "prioridad": "Alta"
+    "estado": "Pendiente",
+    "prioridad": "Alta",
+    "reportado_por": { "usuario_id": "64f000000000000000000001", "nombre": "Residente de prueba" },
+    "fotos_reporte": [],
+    "historial_estados": [{ "estado": "Pendiente", "accion": "Incidencia de ejemplo" }]
   }
 ]

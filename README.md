@@ -1,78 +1,46 @@
 # ms-incidencias
 
-**Bounded Context:** Gestión de Incidencias
+Microservicio para reportar, consultar y gestionar el ciclo de vida de incidencias. Su base lógica es `incidencias_db`, colección `incidencias`. No guarda costos; `api-bff` los compone desde `ms-finanzas`.
 
-## Responsabilidades
+## Endpoints
 
-- Reporte de incidencias con fotos, ciclo de estados (Pendiente → En proceso → Solucionado) y evidencia de antes y después.
-- Historial de cambios de estado (`historial_estados`) y estadísticas de incidencias.
-- Reglas: solo el técnico asignado cambia el estado; no se pasa a Solucionado sin foto del antes y del después (RF-10); no se asigna una incidencia ya solucionada.
-- No guarda el costo: es la suma de los gastos y vive en `ms-finanzas`.
+| Método y ruta | Acción |
+|---|---|
+| `GET /ping`, `GET /health` | Estado del servicio y MongoDB |
+| `POST /incidencias` | Reportar; multipart opcional con archivos `fotos` |
+| `GET /incidencias` | Listar y filtrar por estado, tipo, prioridad, ubicación, reportado_por o tecnico_id |
+| `GET /incidencias/{incidencia_id}` | Consultar detalle |
+| `PUT /incidencias/{incidencia_id}/asignacion` | Asignar técnico (y referencias opcionales a proveedor/orden) |
+| `PATCH /incidencias/{incidencia_id}/estado` | Iniciar trabajo; solo el técnico asignado |
+| `POST /incidencias/{incidencia_id}/cierre` | Cerrar con `foto_antes`, `foto_despues` y `resumen_reparacion` |
+| `POST /incidencias/{incidencia_id}/reapertura` | Compensar un cierre fallido; idempotente |
+| `GET /incidencias/historial` | Reparaciones solucionadas con filtros |
+| `GET /estadisticas/incidencias` | Conteo por tipo, ubicación o estado |
+| `GET /estadisticas/zonas` | Comparación de dos o más ubicaciones |
 
-## Datos
+Todos los parámetros, enum y respuestas están en [openapi.yaml](openapi.yaml). No hay endpoint DELETE en el contrato: las incidencias se conservan con historial.
 
-Base de datos lógica: `incidencias_db` (MongoDB Atlas, ADR-0006). Colecciones:
+## Seguridad entre servicios
 
-- `incidencias`: datos del reporte, estado, referencias a usuarios (`reportado_por`, `tecnico_id`) con copia del nombre, fotos, evidencia y `historial_estados`
+Los endpoints de negocio son internos y los llama `api-bff`. El BFF valida JWT y rol. Si `CLAVE_INTERNA` está configurada, enviar `x-clave-interna`. El BFF debe reenviar `x-usuario-id` del JWT en las acciones; A-06 también usa `x-usuario-nombre` opcional. El microservicio comprueba que el ID que inicia o cierra el trabajo sea el del técnico asignado.
 
-El detalle de campos e índices está en la sección «Modelado de datos» de [Event Storming](https://github.com/SAMBER2213/GESTION-DE-INCIDENCIAS-Y-MANTENIMIENTO/blob/main/docs/EventStorming/event-storming.md).
+## Fotos
 
-## Operaciones
+Se aceptan imágenes JPEG, PNG y WEBP de hasta 5 MB por archivo. Con `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET`, se guardan en Cloudinary. Sin esas credenciales, se guardan localmente bajo `uploads/` para desarrollo. Docker conserva las imágenes locales en un volumen.
 
-Contratos funcionales en [queries-actions.md](https://github.com/SAMBER2213/GESTION-DE-INCIDENCIAS-Y-MANTENIMIENTO/blob/main/docs/queries-actions.md). Los endpoints son internos: solo `api-bff` los llama.
+## Arranque local con Docker
 
-| Operación | Endpoint interno |
-|-----------|------------------|
-| A-06 Reportar incidencia | `POST /incidencias` (con archivos) |
-| A-07 Asignar incidencia a un técnico | `PUT /incidencias/{incidencia_id}/asignacion` |
-| A-08 Poner una incidencia en proceso | `PATCH /incidencias/{incidencia_id}/estado` |
-| A-09 Cerrar incidencia con evidencia | `POST /incidencias/{incidencia_id}/cierre` (con archivos) |
-| Q-01 Consultar mis incidencias | `GET /incidencias?reportado_por={usuario_id}` |
-| Q-02 Consultar detalle de una incidencia | `GET /incidencias/{incidencia_id}` (el costo lo agrega `api-bff`) |
-| Q-03 Listar incidencias con filtros | `GET /incidencias` |
-| Q-04 Consultar incidencias asignadas a mí | `GET /incidencias?tecnico_id={usuario_id}` |
-| Q-05 Consultar historial de reparaciones | `GET /incidencias/historial` (el costo lo agrega `api-bff`) |
-| Q-11 Consultar estadísticas de incidencias | `GET /estadisticas/incidencias` |
-| Q-12 Comparar frecuencia de daños entre zonas | `GET /estadisticas/zonas` |
+Desde esta carpeta:
 
-## Dependencias
-
-No llama a ningún otro servicio.
-
-## Variables de entorno
-
-- `PORT`
-- `MONGODB_URI` (de `incidencias_db`)
-- Credenciales del servicio externo de imágenes (RT-15)
-
-Cada servicio publica un `.env.example` y los archivos `.env` se excluyen con `.gitignore` (RNF-06).
-
-## Tecnología definida (ADR-0012)
-
-- **Lenguaje y framework:** Node.js + Express.
-- **Responsabilidad que justifica el stack:** Incidencias, historial y recepción de fotos.
-- **Librerías:** express, mongoose, multer, Cloudinary, dotenv.
-- **Base lógica:** MongoDB, base lógica propia del servicio; Mongoose para Node.js o Motor/Pydantic para Python.
-- **Arranque en Docker/Render:** `node server.js`.
-
-## Cómo ejecutarlo
-
-Con Docker, desde esta carpeta (levanta el servicio y su base de datos MongoDB):
-
-```
+```bash
 docker compose up -d --build
+docker compose ps
 ```
 
-El servicio queda en http://localhost:5002. Verifica con `/ping`, `/health` y `/incidencias`.
+Directo: `http://localhost:5002`. Por Traefik del paraguas: `http://localhost:9080/ms-incidencias`.
 
-Pruebas de sintaxis:
+Para el acceso directo de desarrollo, `CLAVE_INTERNA` está vacía por defecto. Si la defines, envía la cabecera correspondiente. Para reportar y avanzar una incidencia, envía también `x-usuario-id` con un ID Mongo válido; el ID del técnico debe coincidir con el asignado.
 
-```
-npm install
-npm test
-```
+## Variables
 
-## Contrato OpenAPI
-
-Los endpoints de este servicio están definidos en [`openapi.yaml`](openapi.yaml). Cada operación indica en `x-estado` si ya está `implementado`, si es un `esqueleto` o si está `planificado`.
-
+Copia `.env.example` a `.env` si vas a usar Cloudinary o una clave interna. No subas secretos.
