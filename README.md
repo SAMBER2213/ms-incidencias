@@ -37,7 +37,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Directo: `http://localhost:5002`. Por Traefik del paraguas: `http://localhost:9080/ms-incidencias`.
+Directo: `http://localhost:5002`. MongoDB para Compass: `mongodb://localhost:27018/incidencias_db`. Por Traefik del paraguas: `http://localhost:9080/ms-incidencias`.
 
 Para el acceso directo de desarrollo, `CLAVE_INTERNA` está vacía por defecto. Si la defines, envía la cabecera correspondiente. Para reportar y avanzar una incidencia, envía también `x-usuario-id` con un ID Mongo válido; el ID del técnico debe coincidir con el asignado.
 
