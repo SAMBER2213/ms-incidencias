@@ -1,0 +1,446 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-12T06:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v13.5.0",
+  "resources": [
+    {
+      "_id": "wrk_827e391729fe464a8b4c1d2900000001",
+      "parentId": null,
+      "modified": 1797053821203,
+      "created": 1797053821203,
+      "name": "ms-incidencias - endpoints de negocio",
+      "description": "Pruebas directas al microservicio. El JWT se valida en api-bff; esta colección prueba las rutas internas y envía x-usuario-id cuando el servicio lo requiere.",
+      "scope": "collection",
+      "_type": "workspace"
+    },
+    {
+      "_id": "env_827e391729fe464a8b4c1d2900000002",
+      "parentId": "wrk_827e391729fe464a8b4c1d2900000001",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:5002",
+        "clave_interna": "",
+        "incidencia_id": "REEMPLAZAR_ID",
+        "residente_id": "REEMPLAZAR_ID",
+        "tecnico_id": "REEMPLAZAR_ID"
+      },
+      "_type": "environment"
+    },
+    {
+      "_id": "fld_incidencias_api",
+      "parentId": "wrk_827e391729fe464a8b4c1d2900000001",
+      "modified": 1797053821203,
+      "created": 1797053821203,
+      "name": "Endpoints de negocio (10)",
+      "_type": "request_group"
+    },
+    {
+      "_id": "req_inc_01",
+      "parentId": "fld_incidencias_api",
+      "modified": 1797053821203,
+      "created": 1797053821203,
+      "url": "{{ _.base_url }}/incidencias?pagina=1&limite=20",
+      "name": "GET Listar incidencias",
+      "description": "Filtros opcionales: estado, tipo, prioridad, ubicacion, reportado_por y tecnico_id. X-Total-Count informa el total.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "x-clave-interna",
+          "value": "{{ _.clave_interna }}",
+          "description": "Solo activar si CLAVE_INTERNA está configurada en ms-incidencias.",
+          "disabled": true
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -1,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_inc_02",
+      "parentId": "fld_incidencias_api",
+      "modified": 1797053821203,
+      "created": 1797053821203,
+      "url": "{{ _.base_url }}/incidencias",
+      "name": "POST Reportar incidencia (fotos opcionales)",
+      "description": "Directo al microservicio: x-usuario-id identifica al reportante. Multipart: titulo, descripcion, tipo, ubicacion, prioridad y hasta 5 fotos opcionales.",
+      "method": "POST",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "id": "pair_inc_1_0",
+            "description": "",
+            "name": "titulo",
+            "value": "Fuga de agua en prueba",
+            "disabled": false
+          },
+          {
+            "id": "pair_inc_1_1",
+            "description": "",
+            "name": "descripcion",
+            "value": "Reporte creado desde la colección local.",
+            "disabled": false
+          },
+          {
+            "id": "pair_inc_1_2",
+            "description": "",
+            "name": "tipo",
+            "value": "plomería",
+            "disabled": false
+          },
+          {
+            "id": "pair_inc_1_3",
+            "description": "",
+            "name": "ubicacion",
+            "value": "Torre A, piso 2",
+            "disabled": false
+          },
+          {
+            "id": "pair_inc_1_4",
+            "description": "",
+            "name": "prioridad",
+            "value": "Media",
+            "disabled": false
+          },
+          {
+            "id": "pair_inc_1_5",
+            "description": "Opcional; selecciona imagen desde Insomnia.",
+            "name": "fotos",
+            "type": "file",
+            "fileName": "",
+            "disabled": true
+          }
+        ]
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "x-usuario-id",
+          "value": "{{ _.residente_id }}",
+          "description": "ID válido del usuario residente."
+        },
+        {
+          "name": "x-usuario-nombre",
+          "value": "Residente de prueba"
+        },
+        {
+          "name": "x-clave-interna",
+          "value": "{{ _.clave_interna }}",
+          "description": "Solo activar si CLAVE_INTERNA está configurada en ms-incidencias.",
+          "disabled": true
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -2,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_inc_03",
+      "parentId": "fld_incidencias_api",
+      "modified": 1797053821203,
+      "created": 1797053821203,
+      "url": "{{ _.base_url }}/incidencias/historial?pagina=1&limite=20",
+      "name": "GET Historial de reparaciones",
+      "description": "Filtros opcionales: fecha_desde, fecha_hasta, tipo, ubicacion y responsable_id.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "x-clave-interna",
+          "value": "{{ _.clave_interna }}",
+          "description": "Solo activar si CLAVE_INTERNA está configurada en ms-incidencias.",
+          "disabled": true
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -3,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_inc_04",
+      "parentId": "fld_incidencias_api",
+      "modified": 1797053821203,
+      "created": 1797053821203,
+      "url": "{{ _.base_url }}/incidencias/{{ _.incidencia_id }}",
+      "name": "GET Detalle por ID",
+      "description": "Reemplaza incidencia_id por el ID devuelto al reportar.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "x-clave-interna",
+          "value": "{{ _.clave_interna }}",
+          "description": "Solo activar si CLAVE_INTERNA está configurada en ms-incidencias.",
+          "disabled": true
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -4,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_inc_05",
+      "parentId": "fld_incidencias_api",
+      "modified": 1797053821203,
+      "created": 1797053821203,
+      "url": "{{ _.base_url }}/incidencias/{{ _.incidencia_id }}/asignacion",
+      "name": "PUT Asignar técnico",
+      "description": "El BFF valida rol y técnico activo antes de reenviar esta operación.",
+      "method": "PUT",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"tecnico_id\": \"{{ _.tecnico_id }}\",\n  \"tecnico_nombre\": \"Técnico de prueba\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-clave-interna",
+          "value": "{{ _.clave_interna }}",
+          "description": "Solo activar si CLAVE_INTERNA está configurada en ms-incidencias.",
+          "disabled": true
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -5,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_inc_06",
+      "parentId": "fld_incidencias_api",
+      "modified": 1797053821203,
+      "created": 1797053821203,
+      "url": "{{ _.base_url }}/incidencias/{{ _.incidencia_id }}/estado",
+      "name": "PATCH Iniciar trabajo (En proceso)",
+      "description": "Debe estar asignada al mismo técnico de x-usuario-id.",
+      "method": "PATCH",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"estado\": \"En proceso\",\n  \"comentario\": \"Inicio de reparación\"\n}"
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "x-usuario-id",
+          "value": "{{ _.tecnico_id }}",
+          "description": "En producción lo reenvía api-bff desde el JWT."
+        },
+        {
+          "name": "x-clave-interna",
+          "value": "{{ _.clave_interna }}",
+          "description": "Solo activar si CLAVE_INTERNA está configurada en ms-incidencias.",
+          "disabled": true
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -6,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_inc_07",
+      "parentId": "fld_incidencias_api",
+      "modified": 1797053821203,
+      "created": 1797053821203,
+      "url": "{{ _.base_url }}/incidencias/{{ _.incidencia_id }}/cierre",
+      "name": "POST Cerrar con evidencia",
+      "description": "Requiere estado En proceso, técnico asignado y dos imágenes JPEG, PNG o WEBP de hasta 5 MB.",
+      "method": "POST",
+      "body": {
+        "mimeType": "multipart/form-data",
+        "params": [
+          {
+            "id": "pair_inc_6_0",
+            "description": "Selecciona evidencia anterior.",
+            "name": "foto_antes",
+            "type": "file",
+            "fileName": "",
+            "disabled": false
+          },
+          {
+            "id": "pair_inc_6_1",
+            "description": "Selecciona evidencia posterior.",
+            "name": "foto_despues",
+            "type": "file",
+            "fileName": "",
+            "disabled": false
+          },
+          {
+            "id": "pair_inc_6_2",
+            "description": "",
+            "name": "resumen_reparacion",
+            "value": "Se reparó la fuga y se verificó el funcionamiento.",
+            "disabled": false
+          }
+        ]
+      },
+      "parameters": [],
+      "headers": [
+        {
+          "name": "x-usuario-id",
+          "value": "{{ _.tecnico_id }}",
+          "description": "En producción lo reenvía api-bff desde el JWT."
+        },
+        {
+          "name": "x-clave-interna",
+          "value": "{{ _.clave_interna }}",
+          "description": "Solo activar si CLAVE_INTERNA está configurada en ms-incidencias.",
+          "disabled": true
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -7,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_inc_08",
+      "parentId": "fld_incidencias_api",
+      "modified": 1797053821203,
+      "created": 1797053821203,
+      "url": "{{ _.base_url }}/incidencias/{{ _.incidencia_id }}/reapertura",
+      "name": "POST Reabrir (compensación)",
+      "description": "Ruta interna idempotente de compensación. El API BFF debe restringir quién puede invocarla.",
+      "method": "POST",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "x-clave-interna",
+          "value": "{{ _.clave_interna }}",
+          "description": "Solo activar si CLAVE_INTERNA está configurada en ms-incidencias.",
+          "disabled": true
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -8,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_inc_09",
+      "parentId": "fld_incidencias_api",
+      "modified": 1797053821203,
+      "created": 1797053821203,
+      "url": "{{ _.base_url }}/estadisticas/incidencias?agrupar_por=estado",
+      "name": "GET Estadísticas agrupadas",
+      "description": "agrupar_por admite tipo, ubicacion o estado. Fechas opcionales: fecha_desde y fecha_hasta.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "x-clave-interna",
+          "value": "{{ _.clave_interna }}",
+          "description": "Solo activar si CLAVE_INTERNA está configurada en ms-incidencias.",
+          "disabled": true
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -9,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    },
+    {
+      "_id": "req_inc_10",
+      "parentId": "fld_incidencias_api",
+      "modified": 1797053821203,
+      "created": 1797053821203,
+      "url": "{{ _.base_url }}/estadisticas/zonas?ubicaciones=Torre%20A&ubicaciones=Torre%20B",
+      "name": "GET Comparar frecuencia de zonas",
+      "description": "Dos o más valores ubicaciones; tipo y rango de fechas son opcionales.",
+      "method": "GET",
+      "body": {},
+      "parameters": [],
+      "headers": [
+        {
+          "name": "x-clave-interna",
+          "value": "{{ _.clave_interna }}",
+          "description": "Solo activar si CLAVE_INTERNA está configurada en ms-incidencias.",
+          "disabled": true
+        }
+      ],
+      "authentication": {},
+      "metaSortKey": -10,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global",
+      "_type": "request"
+    }
+  ]
+}
